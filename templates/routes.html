@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}All Routes - SwiftBus{% endblock %}
+{% block content %}
+<section>
+    <h2 class="section-title">All Tamil Nadu Routes</h2>
+    <div
+        style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;max-width:1200px;margin:0 auto;">
+        {% for r in routes %}
+        <div class="route-card animate-fade" style="animation-delay:{{ loop.index * 0.05 }}s;">
+            <div class="route-banner">
+                {{ r.from }} <i class="fas fa-arrow-right" style="opacity:0.7;"></i> {{ r.to }}
+            </div>
+            <div style="padding:1.2rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+                    <span style="color:var(--text-muted);font-size:0.85rem;">{{ r.distance }} km</span>
+                    <span style="font-size:1.3rem;font-weight:700;color:var(--primary);">₹{{ r.base_price }}</span>
+                </div>
+                <form action="{{ url_for('select_route') }}" method="POST" style="margin:0;">
+                    <input type="hidden" name="from_city" value="{{ r.from }}">
+                    <input type="hidden" name="to_city" value="{{ r.to }}">
+                    <button type="submit" class="btn btn-primary" style="width:100%;">
+                        <i class="fas fa-bus"></i> Book Now
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ session.get('theme', 'light') }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SwiftBus - Premium Bus Booking{% endblock %}</title>
+    <meta name="description" content="Book bus tickets across Tamil Nadu with SwiftBus.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- ====== NAVIGATION ====== -->
+    <nav>
+        <a href="{{ url_for('index') }}" class="logo">
+            <i class="fas fa-bus-alt"></i>
+            <span>SwiftBus</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+            </li>
+            <li><a href="{{ url_for('routes_page') }}"
+                    class="{% if request.endpoint == 'routes_page' %}active{% endif %}">Routes</a></li>
+            {% if session.get('logged_in') %}
+            {% if session.get('role') == 'user' %}
+            <li><a href="{{ url_for('user_dashboard') }}"
+                    class="{% if request.endpoint == 'user_dashboard' %}active{% endif %}">My Bookings</a></li>
+            {% elif session.get('role') == 'admin' %}
+            <li><a href="{{ url_for('admin_dashboard') }}"
+                    class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">Admin Panel</a></li>
+            {% elif session.get('role') == 'owner' %}
+            <li><a href="{{ url_for('owner_dashboard') }}"
+                    class="{% if request.endpoint == 'owner_dashboard' %}active{% endif %}">Owner Portal</a></li>
+            {% endif %}
+            {% endif %}
+        </ul>
+
+        <div class="nav-actions">
+            <a href="{{ url_for('toggle_theme') }}" class="theme-toggle-link" title="Toggle dark mode">
+                {% if session.get('theme') == 'dark' %}
+                <i class="fas fa-sun"></i>
+                {% else %}
+                <i class="fas fa-moon"></i>
+                {% endif %}
+            </a>
+            {% if session.get('logged_in') %}
+            <span class="user-badge"><i class="fas fa-user-circle"></i> {{ session.get('user_name','User') }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-sm btn-secondary">Logout</a>
+            {% else %}
+            <a href="#login" class="btn btn-primary btn-sm">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- ====== ERROR BAR (shown only when Flask passes error= to template) ====== -->
+    {% if error %}
+    <div class="toast-bar toast-error">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- ====== MAIN PAGE CONTENT ====== -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ====== LOGIN FORMS (visible inline, no overlay) ====== -->
+    {% if not session.get('logged_in') %}
+    <section id="login" style="padding:3rem 5%;background:rgba(var(--primary-rgb),0.03);">
+        <h2 class="section-title">Login to SwiftBus</h2>
+        <div
+            style="max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;">
+
+            <!-- User Login -->
+            <div class="card">
+                <h3 style="margin-bottom:1rem;color:var(--primary);"><i class="fas fa-user"></i> User Login</h3>
+                <form action="{{ url_for('login') }}" method="POST">
+                    <input type="hidden" name="login_role" value="user">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password"
+                            required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+                    <p style="margin-top:0.8rem;font-size:0.8rem;color:var(--text-muted);text-align:center;">New? Any
+                        email/password auto-registers.</p>
+                </form>
+            </div>
+
+            <!-- Admin Login -->
+            <div class="card">
+                <h3 style="margin-bottom:1rem;color:var(--secondary);"><i class="fas fa-shield-alt"></i> Admin Login
+                </h3>
+                <form action="{{ url_for('login') }}" method="POST">
+                    <input type="hidden" name="login_role" value="admin">
+                    <div class="form-group">
+                        <label>Admin Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="admin@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="admin123" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Admin Login</button>
+                </form>
+            </div>
+
+            <!-- Owner Login -->
+            <div class="card">
+                <h3 style="margin-bottom:1rem;color:var(--accent);"><i class="fas fa-id-badge"></i> Owner Login</h3>
+                <form action="{{ url_for('login') }}" method="POST">
+                    <input type="hidden" name="login_role" value="owner">
+                    <div class="form-group">
+                        <label>Owner ID</label>
+                        <input type="text" name="owner_id" class="form-control" placeholder="OWN001" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="owner123" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Owner Login</button>
+                    <p style="margin-top:0.8rem;font-size:0.8rem;color:var(--text-muted);text-align:center;">IDs: OWN001
+                        / OWN002 / OWN003</p>
+                </form>
+            </div>
+
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- ====== FOOTER ====== -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h3><i class="fas fa-bus-alt" style="color:var(--primary);margin-right:8px;"></i>SwiftBus</h3>
+                <p style="color:var(--text-muted);margin-top:0.5rem;">Premium bus booking across Tamil Nadu.</p>
+            </div>
+            <div>
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}">Home</a></li>
+                    <li><a href="{{ url_for('routes_page') }}">Routes</a></li>
+                    <li><a href="#login">Login</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>Contact</h4>
+                <p style="color:var(--text-muted);"><i class="fas fa-envelope"
+                        style="margin-right:8px;"></i>help@swiftbus.com</p>
+                <p style="color:var(--text-muted);margin-top:0.5rem;"><i class="fas fa-phone"
+                        style="margin-right:8px;"></i>+91 98765 43210</p>
+            </div>
+        </div>
+        <div
+            style="text-align:center;border-top:1px solid var(--border-color);padding-top:1.5rem;color:var(--text-muted);font-size:0.85rem;">
+            &copy; 2026 SwiftBus. All Rights Reserved.
+        </div>
+    </footer>
+
+    <!-- ====== MINIMAL SCRIPT: seat counter only ====== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Seat selection live counter
+            var cbs = document.querySelectorAll('.seat-checkbox');
+            var countEl = document.getElementById('seatCount');
+            var fareEl = document.getElementById('totalFare');
+            var priceEl = document.getElementById('busPrice');
+            var procBtn = document.getElementById('proceedBtn');
+
+            if (cbs.length && countEl && priceEl) {
+                var price = parseInt(priceEl.value) || 0;
+                cbs.forEach(function (cb) {
+                    cb.addEventListener('change', function () {
+                        var checked = document.querySelectorAll('.seat-checkbox:checked');
+                        if (checked.length > 6) {
+                            this.checked = false;
+                            alert('Maximum 6 seats allowed.');
+                            return;
+                        }
+                        countEl.textContent = checked.length;
+                        if (fareEl) fareEl.textContent = '\u20B9' + (checked.length * price);
+                        if (procBtn) procBtn.disabled = (checked.length === 0);
+                    });
+                });
+            }
+
+            // Navbar scroll effect
+            var nav = document.querySelector('nav');
+            if (nav) {
+                window.addEventListener('scroll', function () {
+                    nav.classList.toggle('scrolled', window.scrollY > 30);
+                });
+            }
+        });
+
+        function printTicket() { window.print(); }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard - SwiftBus{% endblock %}
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <div>
+            <h2>Welcome, {{ session.get('user_name', 'Traveler') }}!</h2>
+            <p style="color:var(--text-muted);">Manage your bookings and trips.</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Book New Trip</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ bookings|selectattr('status','equalto','confirmed')|list|length }}</div>
+            <div class="stat-label"><i class="fas fa-ticket-alt" style="margin-right:4px;"></i> Active Bookings</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--green);">{{ bookings|length }}</div>
+            <div class="stat-label"><i class="fas fa-history" style="margin-right:4px;"></i> Total Trips</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" style="color:var(--accent);">₹{{
+                bookings|selectattr('status','equalto','confirmed')|sum(attribute='fare') }}</div>
+            <div class="stat-label"><i class="fas fa-wallet" style="margin-right:4px;"></i> Total Spent</div>
+        </div>
+    </div>
+
+    <h3 style="margin-bottom:1rem;">My Bookings</h3>
+    {% if bookings %}
+    <div style="overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border-color);">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Route</th>
+                    <th>Date</th>
+                    <th>Seats</th>
+                    <th>Fare</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr>
+                    <td style="font-weight:600;">{{ b.id }}</td>
+                    <td>{{ b.from }} → {{ b.to }}</td>
+                    <td>{{ b.date }}</td>
+                    <td>{{ b.seats|join(', ') }}</td>
+                    <td style="font-weight:600;">₹{{ b.fare }}</td>
+                    <td>
+                        {% if b.status == 'confirmed' %}<span class="badge badge-confirmed">Confirmed</span>
+                        {% else %}<span class="badge badge-cancelled">Cancelled</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if b.status == 'confirmed' %}
+                        <!-- FORM POST for cancel -->
+                        <form action="{{ url_for('cancel_booking') }}" method="POST" style="margin:0;"
+                            onsubmit="return confirm('Cancel this booking?');">
+                            <input type="hidden" name="booking_id" value="{{ b.id }}">
+                            <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                        </form>
+                        {% else %}
+                        <span style="color:var(--text-muted);">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center;padding:3rem;">
+        <i class="fas fa-bus" style="font-size:3rem;color:var(--text-muted);margin-bottom:1rem;opacity:0.3;"></i>
+        <h3 style="color:var(--text-muted);font-weight:500;">No bookings yet</h3>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem;">Book your first trip now!</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Search Buses</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

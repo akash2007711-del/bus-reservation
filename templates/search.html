@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ query.from }} to {{ query.to }} - SwiftBus{% endblock %}
+{% block content %}
+
+<!-- Step Bar -->
+<div class="step-bar glass">
+    <div class="step done"><span class="step-dot"><i class="fas fa-check" style="font-size:0.6rem;"></i></span> Search
+    </div>
+    <div class="step-line" style="background:var(--green);"></div>
+    <div class="step active"><span class="step-dot">2</span> Select Bus</div>
+    <div class="step-line"></div>
+    <div class="step"><span class="step-dot">3</span> Passengers</div>
+    <div class="step-line"></div>
+    <div class="step"><span class="step-dot">4</span> Review</div>
+    <div class="step-line"></div>
+    <div class="step"><span class="step-dot">5</span> Ticket</div>
+</div>
+
+<div style="padding:0 5% 4rem;">
+    <!-- Summary Bar -->
+    <div class="card"
+        style="margin-bottom:2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+        <div>
+            <h2 style="font-size:1.3rem;margin-bottom:0.2rem;">{{ query.from }} <i class="fas fa-arrow-right"
+                    style="margin:0 8px;color:var(--primary);font-size:0.9rem;"></i> {{ query.to }}</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;">{{ query.date }} &middot; {{ query.passengers }}
+                Passenger(s)</p>
+        </div>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary btn-sm"><i class="fas fa-edit"></i> Modify Search</a>
+    </div>
+
+    <!-- Bus List -->
+    <div style="display:flex;flex-direction:column;gap:1.2rem;">
+        {% for bus in buses %}
+        <div class="bus-card animate-fade" style="animation-delay:{{ loop.index * 0.08 }}s;">
+            <div>
+                <h3 style="color:var(--primary);font-size:1.1rem;margin-bottom:0.4rem;">{{ bus.name }}</h3>
+                <span class="badge badge-confirmed">{{ bus.type }}</span>
+                <div style="margin-top:0.8rem;display:flex;align-items:center;gap:4px;">
+                    <i class="fas fa-star" style="color:#FBBF24;font-size:0.8rem;"></i>
+                    <span style="font-weight:700;font-size:0.9rem;">{{ bus.rating }}</span>
+                </div>
+            </div>
+            <div
+                style="display:flex;justify-content:space-between;align-items:center;text-align:center;border-left:1px solid var(--border-color);border-right:1px solid var(--border-color);padding:0 1.5rem;">
+                <div>
+                    <div style="font-size:1.2rem;font-weight:700;">{{ bus.departure }}</div>
+                    <div style="color:var(--text-muted);font-size:0.85rem;">{{ query.from }}</div>
+                </div>
+                <div style="flex:1;padding:0 1rem;">
+                    <div style="color:var(--text-muted);font-size:0.75rem;margin-bottom:4px;">{{ bus.duration }}</div>
+                    <div style="height:2px;background:var(--border-color);position:relative;">
+                        <i class="fas fa-bus"
+                            style="position:absolute;top:-8px;left:50%;transform:translateX(-50%);color:var(--primary);font-size:0.85rem;"></i>
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size:1.2rem;font-weight:700;">{{ bus.arrival }}</div>
+                    <div style="color:var(--text-muted);font-size:0.85rem;">{{ query.to }}</div>
+                </div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:1.4rem;font-weight:800;margin-bottom:0.3rem;">₹{{ bus.price }}</div>
+                <div style="color:var(--green);font-size:0.8rem;font-weight:600;margin-bottom:0.8rem;">{{
+                    bus.seats_available }} seats left</div>
+                <a href="{{ url_for('seats', bus_id=bus.id) }}" class="btn btn-primary btn-sm" style="width:100%;">View
+                    Seats</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

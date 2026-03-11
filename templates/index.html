@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}SwiftBus - Book Bus Tickets Across Tamil Nadu{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero animate-fade">
+    <div style="text-align:center; max-width:800px; margin:0 auto;">
+        <p
+            style="color:var(--primary); font-weight:600; font-size:1rem; margin-bottom:1rem; letter-spacing:1px; text-transform:uppercase;">
+            🚌 Tamil Nadu's Trusted Bus Platform</p>
+        <h1 style="margin-bottom:1.5rem;">Express Bus Travel <br><span class="hero-accent">Across the State</span></h1>
+        <p style="font-size:1.25rem; color:var(--text-muted); line-height:1.6;">Premium seats, real-time booking, and
+            safe journeys to over 11 major cities in Tamil Nadu. Your travel, our priority.</p>
+    </div>
+</section>
+
+<!-- Search Section -->
+<section id="search" class="reveal" style="background:var(--bg-body); padding-top:0;">
+    <div class="search-card glass" style="margin-top:-60px; position:relative; z-index:10;">
+        <form action="{{ url_for('search') }}" method="POST"
+            style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1.5rem; align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label><i class="fas fa-map-marker-alt" style="margin-right:6px;"></i> From City</label>
+                <select name="from_city" class="form-control" required>
+                    {% for city in cities %}<option value="{{ city }}">{{ city }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label><i class="fas fa-location-arrow" style="margin-right:6px;"></i> To City</label>
+                <select name="to_city" class="form-control" required>
+                    {% for city in cities %}<option value="{{ city }}" {% if loop.index==2 %}selected{% endif %}>{{ city
+                        }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label><i class="fas fa-calendar-alt" style="margin-right:6px;"></i> Travel Date</label>
+                <input type="date" name="travel_date" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="height:52px; font-size:1.1rem;">
+                <i class="fas fa-search"></i> Find Buses
+            </button>
+        </form>
+    </div>
+</section>
+
+<!-- Popular Routes Section -->
+{% if routes %}
+<section id="routes" class="reveal">
+    <h2 class="section-title">Popular Routes</h2>
+    <div class="route-grid">
+        {% for r in routes[:8] %}
+        <div class="route-card">
+            <div class="route-banner"
+                style="background:linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&q=80&w=400'); background-size:cover; background-position:center; height:120px; display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:1.1rem;">
+                {{ r.from }} <i class="fas fa-long-arrow-alt-right" style="margin:0 12px;"></i> {{ r.to }}
+            </div>
+            <div class="route-content">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem;">
+                    <div>
+                        <span style="display:block; color:var(--text-muted); font-size:0.85rem; margin-bottom:4px;">{{
+                            r.distance }} km • {{ r.duration_hrs }} hrs</span>
+                        <span style="font-size:1.5rem; font-weight:800; color:var(--primary);">₹{{ r.base_price
+                            }}</span>
+                    </div>
+                    <div style="text-align:right;">
+                        <span
+                            style="display:block; font-size:0.75rem; color:var(--green); font-weight:600; margin-bottom:4px;"><i
+                                class="fas fa-bolt"></i> Instant Booking</span>
+                        <div style="color:var(--accent); font-size:0.9rem;"><i class="fas fa-star"></i> 4.8</div>
+                    </div>
+                </div>
+                <form action="{{ url_for('select_route') }}" method="POST" style="margin:0;">
+                    <input type="hidden" name="from_city" value="{{ r.from }}">
+                    <input type="hidden" name="to_city" value="{{ r.to }}">
+                    <button type="submit" class="btn btn-primary btn-sm" style="width:100%; height:44px;">Book
+                        Now</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div style="text-align:center; margin-top:3rem;">
+        <a href="{{ url_for('routes_page') }}" class="btn btn-secondary">
+            View All Tamil Nadu Routes <i class="fas fa-chevron-right" style="margin-left:8px; font-size:0.8rem;"></i>
+        </a>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section id="features" class="reveal" style="background:rgba(var(--primary-rgb), 0.02);">
+    <h2 class="section-title">Why Travel With Us?</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:2rem;">
+        <div class="card" style="text-align:center; padding:3rem 2rem;">
+            <div
+                style="width:70px; height:70px; background:white; color:var(--primary); border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 1.5rem; box-shadow:var(--shadow-sm);">
+                <i class="fas fa-shield-alt"></i></div>
+            <h3 style="margin-bottom:1rem;">Safe & Secure</h3>
+            <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.6;">All buses are GPS-tracked with
+                verified and experienced drivers for your peace of mind.</p>
+        </div>
+        <div class="card" style="text-align:center; padding:3rem 2rem;">
+            <div
+                style="width:70px; height:70px; background:white; color:var(--secondary); border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 1.5rem; box-shadow:var(--shadow-sm);">
+                <i class="fas fa-couch"></i></div>
+            <h3 style="margin-bottom:1rem;">Premium Comfort</h3>
+            <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.6;">Enjoy wide legroom, push-back seats,
+                and AC/Non-AC options suited to your budget.</p>
+        </div>
+        <div class="card" style="text-align:center; padding:3rem 2rem;">
+            <div
+                style="width:70px; height:70px; background:white; color:var(--accent); border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:2rem; margin:0 auto 1.5rem; box-shadow:var(--shadow-sm);">
+                <i class="fas fa-clock"></i></div>
+            <h3 style="margin-bottom:1rem;">On-Time Everytime</h3>
+            <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.6;">We value your time. Our buses follow
+                strict schedules for departures and arrivals.</p>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section id="faq" class="reveal">
+    <h2 class="section-title">Support & FAQ</h2>
+    <div style="max-width:800px; margin:0 auto;">
+        <details class="faq-item">
+            <summary class="faq-question">How can I book a seat?</summary>
+            <div class="faq-answer"
+                style="padding:1.5rem; border-top:1px solid var(--border-color); background:rgba(0,0,0,0.01);">Simply
+                enter your source and destination, choose a bus, select your preferred seats, and proceed to pay. Your
+                e-ticket will be generated instantly.</div>
+        </details>
+        <details class="faq-item">
+            <summary class="faq-question">Can I cancel my bus ticket?</summary>
+            <div class="faq-answer"
+                style="padding:1.5rem; border-top:1px solid var(--border-color); background:rgba(0,0,0,0.01);">Yes, you
+                can cancel your ticket from your dashboard up to 4 hours before departure for a full refund.</div>
+        </details>
+        <details class="faq-item">
+            <summary class="faq-question">Is it necessary to carry a printout?</summary>
+            <div class="faq-answer"
+                style="padding:1.5rem; border-top:1px solid var(--border-color); background:rgba(0,0,0,0.01);">No,
+                showing the SMS or email ticket on your smartphone is sufficient to board the bus.</div>
+        </details>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Intersection Observer for scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('active');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+{% endblock %}
